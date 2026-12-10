@@ -93,3 +93,25 @@ Everything is centralized and dynamic:
 3. **Update Experience, Projects, Skills, Links, or Certifications:**
    - Open **`js/portfolio-data.js`** and edit the structured fields (`profile`, `experience`, `projects`, `deliverables`, `skillCategories`, `methodologies`, `education`, `certifications`).
    - All links (`email`, `phone`, `linkedin`, `github`, `resumePdf`) update dynamically across the hero, About section, contact cards, mobile drawer, and footer.
+
+---
+
+## Part 4: Private Owner Login & Live Content Manager (`owner-portal.html`)
+
+Your portfolio includes a private **Owner Console** (`owner-portal.html`) with **zero links** pointing to it from the public website, protected server-side by Google Apps Script (`ScriptProperties` salted SHA-256 password hash + session tokens).
+
+### Setup Owner Login (One-Time)
+1. Open your Google Sheet → **Extensions → Apps Script**.
+2. Paste the updated `gas/Code.gs` and press **Ctrl + S**.
+3. Inside `setupOwnerAuth()` at the top of `Code.gs`, temporarily replace `"CHANGE_THIS_STRONG_PASSWORD"` with your chosen strong password (8+ characters), select **`setupOwnerAuth`** in the toolbar dropdown, and click **Run**.
+4. After it logs *"Owner credentials saved securely"*, delete your plaintext password from `Code.gs` and press **Ctrl + S**.
+5. Click **Deploy → Manage deployments → Edit (pencil icon) → Version: New version → Deploy** *(keeps your exact same `/exec` URL)*.
+
+### Using the Owner Console
+Open **`https://varunbh76.github.io/varun-bh-portfolio/owner-portal.html`** (bookmark it privately—never share it publicly):
+- **Profile & Photo:** Upload your headshot (auto-cropped/compressed to 420×420px) and edit title/intro/availability.
+- **Dynamic Links:** Update Email, Phone, LinkedIn, GitHub, Resume PDF link, or add custom links.
+- **Experience (Multiple Companies):** Add, edit, reorder, or remove companies.
+- **Projects:** Add, edit, reorder, or remove projects and workflow diagrams.
+- **Visitor Enquiries:** View all Google Sheet submissions, search/filter, inspect full messages, and export CSV (Excel).
+- Click **Publish Changes Live** in the top bar to save updates immediately to Google Sheets (`PortfolioCMS`) for all visitors!

@@ -50,17 +50,22 @@
     const photoFallback = document.getElementById("profile-photo-fallback");
     if (photoImg && photoFallback) {
       if (profile.photoUrl) {
-        photoImg.src = profile.photoUrl;
-        photoImg.alt = profile.photoAlt || profile.fullName;
-        photoImg.addEventListener("load", () => {
+        photoImg.onload = () => {
           photoImg.style.display = "block";
           photoFallback.style.display = "none";
-        });
-        photoImg.addEventListener("error", () => {
+        };
+        photoImg.onerror = () => {
           photoImg.style.display = "none";
           photoFallback.style.display = "flex";
-        });
+        };
+        photoImg.src = profile.photoUrl;
+        photoImg.alt = profile.photoAlt || profile.fullName;
+        if (photoImg.complete && photoImg.naturalWidth > 0) {
+          photoImg.style.display = "block";
+          photoFallback.style.display = "none";
+        }
       } else {
+        photoImg.removeAttribute("src");
         photoImg.style.display = "none";
         photoFallback.style.display = "flex";
       }
@@ -70,6 +75,7 @@
     const resumeBtn = document.getElementById("hero-resume-btn");
     if (resumeBtn) {
       if (profile.links.resumePdf) {
+        resumeBtn.hidden = false;
         resumeBtn.href = profile.links.resumePdf;
         resumeBtn.setAttribute("download", profile.links.resumeFilename || "Resume.pdf");
       } else {
@@ -80,6 +86,7 @@
     const linkedinBtn = document.getElementById("hero-linkedin-btn");
     if (linkedinBtn) {
       if (profile.links.linkedin) {
+        linkedinBtn.hidden = false;
         linkedinBtn.href = profile.links.linkedin;
       } else {
         linkedinBtn.hidden = true;
@@ -639,6 +646,19 @@
         external: true
       });
     }
+    if (Array.isArray(data.profile.customLinks)) {
+      data.profile.customLinks.forEach((cl) => {
+        if (cl && cl.label && cl.url) {
+          channels.push({
+            icon: "external-link",
+            label: cl.label,
+            value: cl.url.replace(/^https?:\/\//, ""),
+            href: cl.url,
+            external: true
+          });
+        }
+      });
+    }
 
     if (contactList) {
       contactList.innerHTML =
@@ -721,7 +741,40 @@
     });
   }
 
-  function boot() {
+  function applyCmsPayload(cms) {
+    if (!cms || typeof cms !== "object") return false;
+    if (cms.profile && typeof cms.profile === "object") {
+      data.profile = {
+        ...data.profile,
+        ...cms.profile,
+        links: { ...data.profile.links, ...(cms.profile.links || {}) }
+      };
+    }
+    if (Array.isArray(cms.experience) && cms.experience.length) {
+      data.experience = cms.experience;
+    }
+    if (Array.isArray(cms.projects) && cms.projects.length) {
+      data.projects = cms.projects;
+    }
+
+    // Keep verified hero counters synced when owner updates experience/projects
+    const expNum = parseFloat(data.profile.experienceYears);
+    if (!isNaN(expNum) && data.verifiedMetrics[0]) {
+      data.verifiedMetrics[0].value = expNum;
+      if (data.experience[0]?.company) {
+        data.verifiedMetrics[0].detail =
+          data.experience.length > 1
+            ? `${data.experience.length} Organizations`
+            : data.experience[0].company;
+      }
+    }
+    if (data.verifiedMetrics[1]) {
+      data.verifiedMetrics[1].value = data.projects.length;
+    }
+    return true;
+  }
+
+  function renderDynamicSections(animateNewCounters) {
     bindProfileAndLinks();
     renderHeroMetrics();
     renderAboutSection();
@@ -732,19 +785,62 @@
     renderMethodologies();
     renderCredentials();
     renderDynamicContactAndNavLinks();
+    refreshIcons();
+
+    if (window.PortfolioAnimations) {
+      window.PortfolioAnimations.initRevealObserver();
+      window.PortfolioAnimations.initDesktopEffects();
+      if (animateNewCounters) {
+        window.PortfolioAnimations.animateCounters();
+      }
+    }
+  }
+
+  async function syncLiveCms() {
+    const endpoint = (data.enquiryConfig?.appsScriptUrl || "").trim();
+    if (!endpoint) return;
+    try {
+      const res = await fetch(`${endpoint}?action=public_data&t=${Date.now()}`, {
+        method: "GET",
+        mode: "cors"
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && json.ok && json.cms) {
+        try {
+          localStorage.setItem("portfolio_cms_cache", JSON.stringify(json.cms));
+        } catch {
+          // Ignore cache write errors
+        }
+        if (applyCmsPayload(json.cms)) {
+          renderDynamicSections(false);
+        }
+      }
+    } catch {
+      // Keep baseline static/cached portfolio if offline
+    }
+  }
+
+  function boot() {
+    try {
+      const cached = localStorage.getItem("portfolio_cms_cache");
+      if (cached) applyCmsPayload(JSON.parse(cached));
+    } catch {
+      // Ignore invalid cache
+    }
+
+    renderDynamicSections(true);
     setupModalCloseHandlers();
     setupMobileDrawer();
-    refreshIcons();
 
     if (window.PortfolioAnimations) {
       window.PortfolioAnimations.initPreloader();
       window.PortfolioAnimations.initParticles();
       window.PortfolioAnimations.initRoleTypewriter();
       window.PortfolioAnimations.initScrollEffects();
-      window.PortfolioAnimations.initRevealObserver();
-      window.PortfolioAnimations.animateCounters();
-      window.PortfolioAnimations.initDesktopEffects();
     }
+
+    syncLiveCms();
   }
 
   if (document.readyState === "loading") {

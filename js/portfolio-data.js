@@ -12,8 +12,8 @@ window.PORTFOLIO_DATA = {
   // 1. GOOGLE APPS SCRIPT BACKEND CONFIGURATION (FREE GOOGLE SHEETS STORAGE)
   // --------------------------------------------------------------------------
   enquiryConfig: {
-    // Deployed Google Apps Script Web App URL:
-    appsScriptUrl: "https://script.google.com/macros/s/AKfycbwl1V2blQ-rv-tvUs_kHcs0G9wiRkTXCYFMbBi1BuVCvZPCmIkpZrFGY1eIHJPdR4KAuw/exec",
+    // Deployed Google Apps Script Web App URL (Version 3: Enquiries + Owner Auth + Live CMS):
+    appsScriptUrl: "https://script.google.com/macros/s/AKfycbwSl8JyA612zzBGoON2IpjkhchY7eDjdLOMQUEmOHdJAVRiHFZ3fhtZcIV5sDKPFJsk4A/exec",
     demoFallbackEnabled: false,
     duplicateCooldownMs: 120000 // 2-minute duplicate submission guard
   },

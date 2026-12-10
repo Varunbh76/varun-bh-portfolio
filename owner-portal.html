@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Console | Private Portfolio Manager</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/owner.css" />
+</head>
+<body class="owner-body">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- VIEW 1: PRIVATE OWNER LOGIN GATE                                 -->
+  <!-- ================================================================ -->
+  <main id="login-view" class="owner-login-wrap">
+    <section class="glass-card owner-login-card">
+      <div class="owner-lock-icon">
+        <i data-lucide="shield-lock"></i>
+      </div>
+      <h1>Owner Access</h1>
+      <p class="owner-login-sub">
+        Restricted management console. Authorized website owner credentials verified via Google Apps Script.
+      </p>
+
+      <form id="owner-login-form" class="owner-login-form" novalidate>
+        <div class="form-group">
+          <label for="login-username">Owner Email / Username</label>
+          <input
+            type="text"
+            id="login-username"
+            placeholder="e.g. varunbh89@gmail.com"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Owner Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Enter your owner password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="toggle-password-btn" class="pw-toggle" aria-label="Show or hide password">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-feedback" class="form-feedback error" role="alert" hidden></div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary owner-login-btn">
+          <i data-lucide="log-in"></i>
+          <span>Sign In to Owner Console</span>
+        </button>
+      </form>
+
+      <div class="owner-login-footer">
+        <a href="index.html" class="back-link">
+          <i data-lucide="arrow-left"></i>
+          <span>Return to Public Portfolio</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================ -->
+  <!-- VIEW 2: AUTHENTICATED OWNER DASHBOARD                            -->
+  <!-- ================================================================ -->
+  <div id="dashboard-view" class="owner-dashboard" hidden>
+    <header class="owner-topbar">
+      <div class="container owner-topbar-inner">
+        <div class="owner-brand">
+          <span class="brand-badge">CMS</span>
+          <div>
+            <strong>Portfolio Owner Console</strong>
+            <span id="owner-session-user" class="owner-user-badge">Signed in</span>
+          </div>
+        </div>
+
+        <div class="owner-topbar-actions">
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
+            <i data-lucide="external-link"></i>
+            <span>View Live Site</span>
+          </a>
+          <button type="button" id="publish-cms-btn" class="btn btn-primary btn-sm">
+            <i data-lucide="cloud-upload"></i>
+            <span>Publish Changes Live</span>
+          </button>
+          <button type="button" id="logout-btn" class="btn btn-outline btn-sm">
+            <i data-lucide="log-out"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container owner-shell">
+      <div id="dashboard-status" class="form-feedback" role="status" aria-live="polite" hidden></div>
+
+      <!-- Navigation Tabs -->
+      <div class="owner-tabs" role="tablist" aria-label="Owner management sections">
+        <button type="button" class="owner-tab active" data-tab="tab-profile" role="tab" aria-selected="true">
+          <i data-lucide="user-circle"></i>
+          <span>Profile &amp; Photo</span>
+        </button>
+        <button type="button" class="owner-tab" data-tab="tab-links" role="tab" aria-selected="false">
+          <i data-lucide="link-2"></i>
+          <span>Dynamic Links</span>
+        </button>
+        <button type="button" class="owner-tab" data-tab="tab-experience" role="tab" aria-selected="false">
+          <i data-lucide="briefcase"></i>
+          <span>Experience (Companies)</span>
+        </button>
+        <button type="button" class="owner-tab" data-tab="tab-projects" role="tab" aria-selected="false">
+          <i data-lucide="folder-kanban"></i>
+          <span>Projects</span>
+        </button>
+        <button type="button" class="owner-tab" data-tab="tab-enquiries" role="tab" aria-selected="false">
+          <i data-lucide="inbox"></i>
+          <span>Visitor Enquiries <span id="enquiry-count-pill" class="count-pill">0</span></span>
+        </button>
+        <button type="button" class="owner-tab" data-tab="tab-security" role="tab" aria-selected="false">
+          <i data-lucide="key-round"></i>
+          <span>Password</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: PROFILE & PHOTO -->
+      <section id="tab-profile" class="owner-panel active">
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Profile Details &amp; Photograph</h2>
+              <p>Upload your photo and update your summary, title, availability, or rotating role highlights.</p>
+            </div>
+          </div>
+
+          <div class="photo-uploader-box">
+            <div class="photo-preview-circle">
+              <img id="cms-photo-preview" alt="Profile Preview" hidden />
+              <span id="cms-photo-monogram" class="fallback-monogram">VB</span>
+            </div>
+            <div class="photo-upload-controls">
+              <label for="cms-photo-input" class="btn btn-glass btn-sm">
+                <i data-lucide="upload"></i>
+                <span>Upload Photo (.jpg, .png, .webp)</span>
+              </label>
+              <input type="file" id="cms-photo-input" accept="image/jpeg,image/png,image/webp" hidden />
+              <button type="button" id="cms-photo-remove" class="btn btn-outline btn-sm">
+                <i data-lucide="trash-2"></i>
+                <span>Use Monogram</span>
+              </button>
+              <p class="help-text">Auto-cropped &amp; optimized to 420×420px so it loads fast for visitors and saves cleanly in Google Sheets.</p>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top: 22px;">
+            <div class="form-group">
+              <label for="cms-fullName">Full Name</label>
+              <input type="text" id="cms-fullName" />
+            </div>
+            <div class="form-group">
+              <label for="cms-title">Professional Title</label>
+              <input type="text" id="cms-title" />
+            </div>
+            <div class="form-group form-group-full">
+              <label for="cms-heroHeadlineRole">Hero Headline Tagline</label>
+              <input type="text" id="cms-heroHeadlineRole" />
+            </div>
+            <div class="form-group">
+              <label for="cms-experienceYears">Total Experience (Number)</label>
+              <input type="text" id="cms-experienceYears" placeholder="e.g. 1.2 or 3.5" />
+            </div>
+            <div class="form-group">
+              <label for="cms-location">Location</label>
+              <input type="text" id="cms-location" />
+            </div>
+            <div class="form-group">
+              <label for="cms-availability">Availability</label>
+              <input type="text" id="cms-availability" />
+            </div>
+            <div class="form-group">
+              <label for="cms-languages">Languages (comma-separated)</label>
+              <input type="text" id="cms-languages" />
+            </div>
+            <div class="form-group form-group-full">
+              <label for="cms-introduction">Hero Introduction</label>
+              <textarea id="cms-introduction" rows="3"></textarea>
+            </div>
+            <div class="form-group form-group-full">
+              <label for="cms-extendedSummary">About Me Extended Summary</label>
+              <textarea id="cms-extendedSummary" rows="3"></textarea>
+            </div>
+            <div class="form-group form-group-full">
+              <label for="cms-rotatingRoles">Rotating Hero Highlights (one per line)</label>
+              <textarea id="cms-rotatingRoles" rows="4"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DYNAMIC LINKS -->
+      <section id="tab-links" class="owner-panel" hidden>
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Dynamic Contact, Resume &amp; Custom Links</h2>
+              <p>Every link across the hero, About section, Contact panel, mobile menu, and footer updates dynamically from here.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cms-email">Email Address</label>
+              <input type="email" id="cms-email" />
+            </div>
+            <div class="form-group">
+              <label for="cms-phone">Phone Display (leave blank to hide)</label>
+              <input type="text" id="cms-phone" />
+            </div>
+            <div class="form-group">
+              <label for="cms-linkedin">LinkedIn Profile URL</label>
+              <input type="url" id="cms-linkedin" />
+            </div>
+            <div class="form-group">
+              <label for="cms-github">GitHub Profile URL (optional)</label>
+              <input type="url" id="cms-github" placeholder="https://github.com/Varunbh76" />
+            </div>
+            <div class="form-group">
+              <label for="cms-resumePdf">Resume PDF Path or Public URL</label>
+              <input type="text" id="cms-resumePdf" placeholder="assets/Varun_BH_Resume.pdf" />
+            </div>
+            <div class="form-group">
+              <label for="cms-resumeFilename">Download Filename</label>
+              <input type="text" id="cms-resumeFilename" />
+            </div>
+          </div>
+
+          <div class="subpanel-divider"></div>
+
+          <div class="panel-head">
+            <div>
+              <h3>Additional Dynamic Links</h3>
+              <p>Add extra public links (Portfolio Deck, Trailhead, Tableau Public, Credly, Personal Blog, etc.).</p>
+            </div>
+            <button type="button" id="add-custom-link-btn" class="btn btn-glass btn-sm">
+              <i data-lucide="plus"></i>
+              <span>Add Dynamic Link</span>
+            </button>
+          </div>
+          <div id="custom-links-list" class="repeater-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MULTIPLE COMPANIES EXPERIENCE -->
+      <section id="tab-experience" class="owner-panel" hidden>
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Work Experience (Multiple Companies)</h2>
+              <p>Add, edit, reorder, or remove companies on your career timeline.</p>
+            </div>
+            <button type="button" id="add-experience-btn" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i>
+              <span>Add Company</span>
+            </button>
+          </div>
+
+          <div id="experience-editor-list" class="repeater-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROJECTS PORTFOLIO -->
+      <section id="tab-projects" class="owner-panel" hidden>
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Projects Portfolio</h2>
+              <p>Add new case studies or update existing project scope, objectives, tools, and workflow diagrams.</p>
+            </div>
+            <button type="button" id="add-project-btn" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i>
+              <span>Add Project</span>
+            </button>
+          </div>
+
+          <div id="projects-editor-list" class="repeater-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: VISITOR ENQUIRIES -->
+      <section id="tab-enquiries" class="owner-panel" hidden>
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Visitor Enquiries</h2>
+              <p>Live enquiries recorded privately in your Google Sheet.</p>
+            </div>
+            <div class="enquiry-toolbar-actions">
+              <button type="button" id="refresh-enquiries-btn" class="btn btn-glass btn-sm">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
+              <button type="button" id="export-csv-btn" class="btn btn-outline btn-sm">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>Export CSV (Excel)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="enquiry-filters">
+            <input type="search" id="enquiry-search" placeholder="Search by name, email, company, position, or message..." />
+            <select id="enquiry-purpose-filter">
+              <option value="">All Purposes</option>
+            </select>
+          </div>
+
+          <div class="enquiry-table-wrap">
+            <table class="enquiry-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Ref ID</th>
+                  <th>Visitor</th>
+                  <th>Company &amp; Role</th>
+                  <th>Purpose</th>
+                  <th>Message Preview</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="enquiry-table-body">
+                <tr>
+                  <td colspan="6" class="empty-cell">Loading enquiries...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CHANGE OWNER PASSWORD -->
+      <section id="tab-security" class="owner-panel" hidden>
+        <div class="glass-card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Owner Security</h2>
+              <p>Update your private owner password (stored as a salted SHA-256 hash inside Google Apps Script).</p>
+            </div>
+          </div>
+
+          <form id="change-password-form" class="form-grid" style="max-width: 520px;">
+            <div class="form-group form-group-full">
+              <label for="sec-current-pw">Current Password</label>
+              <input type="password" id="sec-current-pw" required />
+            </div>
+            <div class="form-group form-group-full">
+              <label for="sec-new-pw">New Password (min 8 characters)</label>
+              <input type="password" id="sec-new-pw" minlength="8" required />
+            </div>
+            <div class="form-group form-group-full">
+              <label for="sec-confirm-pw">Confirm New Password</label>
+              <input type="password" id="sec-confirm-pw" minlength="8" required />
+            </div>
+            <div class="form-group form-group-full">
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i data-lucide="shield-check"></i>
+                <span>Update Owner Password</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Enquiry Detail Modal -->
+  <div id="enquiry-detail-modal" class="modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" id="enquiry-modal-backdrop"></div>
+    <div class="modal-dialog modal-dialog-sm glass-card">
+      <button type="button" id="enquiry-modal-close" class="modal-close icon-btn" aria-label="Close enquiry">
+        <i data-lucide="x"></i>
+      </button>
+      <div id="enquiry-detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/portfolio-data.js"></script>
+  <script src="js/owner.js"></script>
+</body>
+</html>
